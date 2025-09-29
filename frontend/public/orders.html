@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои заказы - TechMarket</title>
+    <link rel="stylesheet" href="/frontend/assets/css/style.css?v=2025092915">
+    <link rel="stylesheet" href="/frontend/assets/css/components.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        .payment-timer {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin: 16px 0;
+        }
+
+        .timer-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .timer-info i {
+            color: #ffc107;
+        }
+
+        .countdown-timer {
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .order-card {
+            margin-bottom: 24px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div id="header-container"></div>
+
+    <!-- Breadcrumb -->
+    <section class="breadcrumb">
+        <div class="container">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb-list">
+                    <li><a href="/"><i class="fas fa-home"></i> Главная</a></li>
+                    <li><span>Мои заказы</span></li>
+                </ol>
+            </nav>
+        </div>
+    </section>
+
+    <!-- Orders Page -->
+    <section class="orders-page">
+        <div class="container">
+            <div class="page-header">
+                <h1>Мои заказы</h1>
+                <p class="page-description">История ваших заказов и их текущий статус</p>
+            </div>
+
+            <!-- Loading spinner -->
+            <div id="ordersLoadingSpinner" class="loading-spinner">
+                <i class="fas fa-spinner fa-spin"></i>
+                <span>Загружаем заказы...</span>
+            </div>
+
+            <!-- Orders list -->
+            <div id="ordersList" class="orders-list">
+                <!-- Заказы будут загружены динамически -->
+            </div>
+
+            <!-- Empty state -->
+            <div id="emptyOrders" class="empty-orders" style="display: none;">
+                <div class="empty-icon">
+                    <i class="fas fa-box"></i>
+                </div>
+                <h3>У вас пока нет заказов</h3>
+                <p>Начните покупки в нашем каталоге!</p>
+                <a href="/ultra-catalog" class="btn btn-primary">
+                    <i class="fas fa-shopping-bag"></i> Перейти в каталог
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <div id="footer-container"></div>
+
+    <!-- Modals and Cart -->
+    <div id="modals-container"></div>
+
+    <!-- Order Details Modal -->
+    <div id="orderDetailsModal" class="modal" onclick="if(event.target === this) closeModal('orderDetailsModal')">
+        <div class="modal-content modal-content-wide">
+            <div class="modal-header">
+                <h2 id="orderDetailsTitle">Детали заказа</h2>
+                <button class="close-btn" onclick="closeModal('orderDetailsModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="orderDetailsContent">
+                    <!-- Содержимое будет загружено динамически -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/frontend/assets/js/components.js"></script>
+    <script src="/frontend/assets/js/api.js"></script>
+    <script src="/frontend/assets/js/auth.js"></script>
+    <script src="/frontend/assets/js/cart.js"></script>
+    <script src="/frontend/assets/js/orders.js"></script>
+    <script src="/frontend/assets/js/main.js"></script>
+</body>
+</html>

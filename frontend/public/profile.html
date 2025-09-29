@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль - TechMarket</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="/frontend/assets/css/style.css?v=2025092915">
+    <link rel="stylesheet" href="/frontend/assets/css/header.css">
+    <link rel="stylesheet" href="/frontend/assets/css/footer.css">
+    <link rel="stylesheet" href="/frontend/assets/css/profile.css">
+</head>
+<body>
+    <!-- Header -->
+    <!-- Header -->
+    <div id="header-container"></div>
+
+    <!-- Profile Content -->
+    <main class="profile-main">
+        <div class="profile-container">
+            <!-- Sidebar -->
+            <aside class="profile-sidebar">
+                <div class="profile-avatar" id="profileAvatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="profile-name" id="profileName">Загрузка...</div>
+                <div class="profile-email" id="profileEmail">Загрузка...</div>
+
+                <nav>
+                    <ul class="profile-nav">
+                        <li><a href="#" onclick="profileManager.showSection('personal', this)" class="active"><i class="fas fa-user"></i> Личные данные</a></li>
+                        <li><a href="#" onclick="profileManager.showSection('wishlist', this)"><i class="fas fa-heart"></i> Избранное</a></li>
+                        <li><a href="#" onclick="profileManager.showSection('security', this)"><i class="fas fa-shield-alt"></i> Безопасность</a></li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <!-- Main Content -->
+            <div class="profile-content">
+                <!-- Personal Data Section -->
+                <section id="personal-section" class="profile-section active">
+                    <h2 class="section-title">Личные данные</h2>
+                    <form id="personalDataForm">
+                        <div class="form-group">
+                            <label class="form-label" for="fullName">Полное имя</label>
+                            <input type="text" id="fullName" class="form-input" placeholder="Введите ваше полное имя">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="email">Email</label>
+                            <input type="email" id="email" class="form-input" placeholder="your@email.com" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="phone">Телефон</label>
+                            <input type="tel" id="phone" class="form-input" placeholder="+7 (999) 999-99-99">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                    </form>
+                </section>
+
+                <!-- Wishlist Section -->
+                <section id="wishlist-section" class="profile-section">
+                    <h2 class="section-title">Избранное</h2>
+                    <div id="wishlistContainer">
+                        <div class="loading">
+                            <i class="fas fa-spinner"></i>
+                            <p>Загрузка избранного...</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Security Section -->
+                <section id="security-section" class="profile-section">
+                    <h2 class="section-title">Безопасность</h2>
+                    <form id="passwordForm">
+                        <div class="form-group">
+                            <label class="form-label" for="currentPassword">Текущий пароль</label>
+                            <input type="password" id="currentPassword" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="newPassword">Новый пароль</label>
+                            <input type="password" id="newPassword" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="confirmPassword">Подтвердите пароль</label>
+                            <input type="password" id="confirmPassword" class="form-input">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Изменить пароль</button>
+                    </form>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div id="footer-container"></div>
+
+    <!-- Modals Container -->
+    <div id="modals-container"></div>
+
+    <!-- Scripts -->
+    <!-- Load UI components and utilities -->
+    <script src="/frontend/assets/js/ui-components.js"></script>
+    <script src="/frontend/assets/js/ui-utils.js"></script>
+
+    <script src="/frontend/assets/js/components.js"></script>
+    <script src="/frontend/assets/js/api.js"></script>
+    <script src="/frontend/assets/js/auth.js"></script>
+    <script src="/frontend/assets/js/cart.js"></script>
+    <script src="/frontend/assets/js/search.js"></script>
+    <script>
+        class ProfileManager {
+            constructor() {
+                this.currentUser = null;
+                this.wishlist = [];
+                this.init();
+            }
+
+            async init() {
+                // Check if user is authenticated
+                if (!window.auth || !window.auth.isAuthenticated()) {
+                    window.location.href = '/';
+                    return;
+                }
+
+                this.currentUser = window.auth.getCurrentUser();
+                this.loadUserData();
+                this.setupForms();
+                this.handleUrlParams();
+            }
+
+            async loadUserData() {
+                try {
+                    // Update UI with user data
+                    if (this.currentUser) {
+                        document.getElementById('profileName').textContent = this.currentUser.name || this.currentUser.email.split('@')[0];
+                        document.getElementById('profileEmail').textContent = this.currentUser.email;
+                        document.getElementById('email').value = this.currentUser.email;
+
+                        // Set avatar initial
+                        const initial = (this.currentUser.name || this.currentUser.email).charAt(0).toUpperCase();
+                        document.getElementById('profileAvatar').textContent = initial;
+                    }
+
+                    // Load wishlist
+                    await this.loadWishlist();
+                } catch (error) {
+                    console.error('Error loading user data:', error);
+                }
+            }
+
+            async loadWishlist() {
+                try {
+                    const response = await window.api.getWishlist();
+                    this.wishlist = response.items || [];
+                    this.renderWishlist();
+                } catch (error) {
+                    console.error('Error loading wishlist:', error);
+                    document.getElementById('wishlistContainer').innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <p>Ошибка загрузки избранного</p>
+                        </div>
+                    `;
+                }
+            }
+
+            renderWishlist() {
+                const container = document.getElementById('wishlistContainer');
+
+                if (this.wishlist.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-heart"></i>
+                            <p>Ваш список избранного пуст</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const wishlistHTML = this.wishlist.map(item => {
+                    const price = item.min_price_rub || 0;
+                    const isOutOfStock = (item.total_stock || 0) <= 0;
+                    const extendedName = item.product_name;
+
+                    return `
+                        <div class="product-card" data-product="${item.handle}" onclick="profileManager.showProductModal('${item.handle}')">
+                            <div class="product-image">
+                                ${item.image_urls && item.image_urls[0] ?
+                                    `<img src="${item.image_urls[0]}" alt="${item.product_name}" loading="lazy">` :
+                                    `<div class="placeholder"><i class="fas fa-mobile-alt"></i></div>`
+                                }
+                                <button class="wishlist-btn active" onclick="event.stopPropagation(); profileManager.removeFromWishlist(${item.variant_id})" data-variant-id="${item.variant_id}">
+                                    <i class="fas fa-heart"></i>
+                                </button>
+                                <div class="product-badge">
+                                    <i class="fas fa-bolt"></i> ULTRA
+                                </div>
+                            </div>
+                            <div class="product-info">
+                                <div class="product-brand">${item.brand || 'TechMarket'}</div>
+                                <h3 class="product-name" title="${extendedName}">${extendedName}</h3>
+                                <div class="product-specs">
+                                    ${item.specifications && item.specifications.length > 0 ?
+                                        item.specifications
+                                            .filter(spec => spec !== null)
+                                            .filter(spec => !spec.startsWith('Память:') && !spec.startsWith('Цвета:') && !spec.startsWith('SIM:') && !spec.startsWith('Цвет:'))
+                                            .slice(0, 2).map(spec => `<div class="spec-item">${spec}</div>`).join('') :
+                                        ''
+                                    }
+                                </div>
+                                <div class="product-footer">
+                                    <div class="product-price">${this.formatPriceWithCommission(price)}</div>
+                                    <button class="add-to-cart" onclick="event.stopPropagation(); profileManager.addToCartFromWishlist(${item.variant_id})" ${isOutOfStock ? 'disabled' : ''}>
+                                        <i class="fas fa-plus"></i> ${isOutOfStock ? 'Нет в наличии' : 'Добавить'}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                container.innerHTML = `<div class="wishlist-grid">${wishlistHTML}</div>`;
+            }
+
+            showSection(sectionName, clickedElement) {
+                // Hide all sections
+                document.querySelectorAll('.profile-section').forEach(section => {
+                    section.classList.remove('active');
+                });
+
+                // Remove active class from nav links
+                document.querySelectorAll('.profile-nav a').forEach(link => {
+                    link.classList.remove('active');
+                });
+
+                // Show selected section
+                document.getElementById(`${sectionName}-section`).classList.add('active');
+
+                // Add active class to clicked nav link
+                if (clickedElement) {
+                    clickedElement.classList.add('active');
+                }
+            }
+
+            setupForms() {
+                // Personal data form
+                document.getElementById('personalDataForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.savePersonalData();
+                });
+
+                // Password form
+                document.getElementById('passwordForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.changePassword();
+                });
+            }
+
+            async savePersonalData() {
+                // TODO: Implement when user update API is ready
+                window.apiUtils.showNotification('Функция обновления данных будет доступна в ближайшее время', 'info');
+            }
+
+            async changePassword() {
+                // TODO: Implement when password change API is ready
+                window.apiUtils.showNotification('Функция смены пароля будет доступна в ближайшее время', 'info');
+            }
+
+            async addToCartFromWishlist(variantId) {
+                try {
+                    const wishlistItem = this.wishlist.find(item => item.variant_id == variantId);
+                    if (!wishlistItem) {
+                        window.apiUtils.showNotification('Товар не найден в избранном', 'error');
+                        return;
+                    }
+
+                    const product = {
+                        handle: wishlistItem.handle,
+                        name: wishlistItem.product_name,
+                        brand: wishlistItem.brand,
+                        min_price_rub: wishlistItem.min_price_rub,
+                        total_stock: wishlistItem.total_stock,
+                        variant_id: wishlistItem.variant_id
+                    };
+
+                    await window.cart.addItem(product, variantId, 1);
+                    window.apiUtils.showNotification('Товар добавлен в корзину', 'success');
+
+                } catch (error) {
+                    console.error('Error adding to cart from wishlist:', error);
+                    window.apiUtils.showNotification('Ошибка при добавлении в корзину', 'error');
+                }
+            }
+
+            async removeFromWishlist(variantId) {
+                try {
+                    await window.api.removeFromWishlist(variantId);
+                    this.wishlist = this.wishlist.filter(item => item.variant_id != variantId);
+                    this.renderWishlist();
+                    window.apiUtils.showNotification('Товар удален из избранного', 'info');
+                } catch (error) {
+                    console.error('Error removing from wishlist:', error);
+                    window.apiUtils.showNotification('Ошибка при удалении из избранного', 'error');
+                }
+            }
+
+            handleUrlParams() {
+                const urlParams = new URLSearchParams(window.location.search);
+                const section = urlParams.get('section');
+
+                if (section && document.getElementById(`${section}-section`)) {
+                    const sectionLink = document.querySelector(`.profile-nav a[onclick*="${section}"]`);
+                    if (sectionLink) {
+                        this.showSection(section, sectionLink);
+                    }
+                }
+            }
+
+            formatPrice(price) {
+                return price.toLocaleString('ru-RU') + ' ₽';
+            }
+
+            formatPriceWithCommission(price) {
+                const commission = Math.round(price * 0.03); // 3% комиссии
+                const priceFormatted = this.formatPrice(price);
+                const commissionFormatted = this.formatPrice(commission);
+                return `
+                    <div class="price-with-commission">
+                        <div class="main-price">${priceFormatted}</div>
+                        <div class="commission-info">+ комиссия ${commissionFormatted}</div>
+                    </div>
+                `;
+            }
+
+            async loadProductVariants(product) {
+                try {
+                    // Загружаем все варианты для этого продукта по base_name
+                    const baseName = product.base_name || product.product_name.split(' (')[0];
+                    const response = await fetch(`/api/v1/catalog/variants?search=${encodeURIComponent(baseName)}&limit=100`);
+                    const data = await response.json();
+
+                    if (data.variants && data.variants.length > 0) {
+                        // Фильтруем только варианты этого же продукта по base_name
+                        const productVariants = data.variants.filter(variant =>
+                            variant.base_name === (product.base_name || product.product_name.split(' (')[0])
+                        );
+
+                        console.log('Loaded variants for product:', product.product_name, productVariants);
+
+                        // Добавляем все варианты к продукту
+                        product.all_variants = productVariants;
+                        product.current_variant = product; // Текущий вариант
+
+                        // Собираем массивы характеристик для фильтров
+                        const memories = [...new Set(productVariants.map(v => v.memory).filter(m => m))];
+                        const colors = [...new Set(productVariants.map(v => v.color).filter(c => c))];
+                        const simTypes = [...new Set(productVariants.map(v => v.sim_type).filter(s => s))];
+
+                        product.memories = memories;
+                        product.colors = colors;
+                        product.sim_types = simTypes;
+
+                        console.log('Product variants processed:', {
+                            memories: product.memories,
+                            colors: product.colors,
+                            sim_types: product.sim_types
+                        });
+                    }
+                } catch (error) {
+                    console.error('Error loading product variants:', error);
+                }
+            }
+
+            createVariantSelectors(product) {
+                let selectorsHTML = '';
+
+                // Селектор памяти
+                if (product.memories && product.memories.length > 1) {
+                    selectorsHTML += `
+                        <div class="variant-selector">
+                            <label>Память:</label>
+                            <div class="variant-buttons" data-type="memory">
+                                ${product.memories.map(memory => `
+                                    <button class="variant-btn ${product.current_variant && product.current_variant.memory === memory ? 'selected' : ''}"
+                                            data-value="${memory}" data-type="memory" onclick="profileManager.selectVariantButton(this)">
+                                        ${memory}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // Селектор цвета
+                if (product.colors && product.colors.length > 1) {
+                    selectorsHTML += `
+                        <div class="variant-selector">
+                            <label>Цвет:</label>
+                            <div class="variant-buttons" data-type="color">
+                                ${product.colors.map(color => `
+                                    <button class="variant-btn ${product.current_variant && product.current_variant.color === color ? 'selected' : ''}"
+                                            data-value="${color}" data-type="color" onclick="profileManager.selectVariantButton(this)">
+                                        ${color}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // Селектор SIM
+                if (product.sim_types && product.sim_types.length > 1) {
+                    selectorsHTML += `
+                        <div class="variant-selector">
+                            <label>SIM:</label>
+                            <div class="variant-buttons" data-type="sim_type">
+                                ${product.sim_types.map(sim => `
+                                    <button class="variant-btn ${product.current_variant && product.current_variant.sim_type === sim ? 'selected' : ''}"
+                                            data-value="${sim}" data-type="sim_type" onclick="profileManager.selectVariantButton(this)">
+                                        ${sim}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                return selectorsHTML;
+            }
+
+            selectVariantButton(button) {
+                // Remove selected class from all buttons in the same group
+                const group = button.closest('.variant-buttons');
+                group.querySelectorAll('.variant-btn').forEach(btn => btn.classList.remove('selected'));
+
+                // Add selected class to clicked button
+                button.classList.add('selected');
+
+                // Trigger variant update
+                this.updateVariant();
+            }
+
+            updateVariant() {
+                const modal = document.getElementById('productModal');
+                if (!modal || !window.currentProductData) return;
+
+                // Get current selected values
+                const selectedMemory = modal.querySelector('[data-type="memory"] .variant-btn.selected')?.getAttribute('data-value');
+                const selectedColor = modal.querySelector('[data-type="color"] .variant-btn.selected')?.getAttribute('data-value');
+                const selectedSim = modal.querySelector('[data-type="sim_type"] .variant-btn.selected')?.getAttribute('data-value');
+
+                console.log('Looking for variant with:', { selectedMemory, selectedColor, selectedSim });
+
+                // Find the best matching variant
+                let matchingVariant = null;
+
+                if (window.currentProductData.all_variants) {
+                    matchingVariant = window.currentProductData.all_variants.find(variant => {
+                        const memoryMatch = !selectedMemory || variant.memory === selectedMemory;
+                        const colorMatch = !selectedColor || variant.color === selectedColor;
+                        const simMatch = !selectedSim || variant.sim_type === selectedSim;
+
+                        return memoryMatch && colorMatch && simMatch;
+                    });
+                }
+
+                if (matchingVariant) {
+                    console.log('Found matching variant:', matchingVariant);
+
+                    // Update price
+                    const priceElement = modal.querySelector('.product-price-large');
+                    if (priceElement) {
+                        priceElement.innerHTML = this.formatPriceWithCommission(matchingVariant.price || matchingVariant.min_price_rub);
+                    }
+
+                    // Update availability
+                    const availabilityElement = modal.querySelector('#modalAvailability');
+                    if (availabilityElement) {
+                        availabilityElement.innerHTML = `В наличии: ${matchingVariant.total_stock || matchingVariant.available || 0} шт.`;
+                    }
+
+                    // Update add to cart button
+                    const addToCartBtn = modal.querySelector('#modalAddToCart');
+                    if (addToCartBtn) {
+                        const isOutOfStock = (matchingVariant.total_stock || matchingVariant.available || 0) <= 0;
+                        if (isOutOfStock) {
+                            addToCartBtn.disabled = true;
+                            addToCartBtn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Нет в наличии';
+                        } else {
+                            addToCartBtn.disabled = false;
+                            addToCartBtn.innerHTML = '<i class="fas fa-shopping-cart"></i> Добавить в корзину';
+                            addToCartBtn.onclick = () => {
+                                this.addToCartFromWishlist(matchingVariant.variant_id);
+                                modal.remove();
+                            };
+                        }
+                    }
+
+                    // Store the current variant for future use
+                    window.currentProductData.current_variant = matchingVariant;
+                }
+            }
+
+            async showProductModal(productHandle) {
+                try {
+                    // Найдем продукт в wishlist по handle
+                    const product = this.wishlist.find(p => p.handle === productHandle);
+                    if (!product) {
+                        console.error('Product not found in wishlist:', productHandle);
+                        return;
+                    }
+
+                    // Загружаем варианты продукта
+                    await this.loadProductVariants(product);
+
+                    const price = product.min_price_rub || 0;
+                    const isOutOfStock = (product.total_stock || 0) <= 0;
+
+                    // Создаем и показываем модальное окно
+                    const modal = document.createElement('div');
+                    modal.id = 'productModal';
+                    modal.className = 'modal';
+                    modal.onclick = (event) => {
+                        if (event.target === modal) {
+                            modal.remove();
+                        }
+                    };
+
+                    modal.innerHTML = `
+                        <div class="modal-content modal-content-wide">
+                            <div class="modal-header">
+                                <h2>${product.product_name}</h2>
+                                <button class="close-btn" onclick="document.getElementById('productModal').remove()">&times;</button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="product-modal-content">
+                                    <div class="product-modal-image">
+                                        ${product.image_urls && product.image_urls[0] ?
+                                            `<img src="${product.image_urls[0]}" alt="${product.product_name}">` :
+                                            `<div class="placeholder"><i class="fas fa-mobile-alt"></i></div>`
+                                        }
+                                    </div>
+                                    <div class="product-modal-info">
+                                        <div class="product-brand-large">${product.brand || 'TechMarket'}</div>
+                                        <div class="product-price-large">${this.formatPriceWithCommission(price)}</div>
+                                        ${product.all_variants && product.all_variants.length > 1 ? `
+                                            <div class="variant-selectors">
+                                                <h4>Выберите конфигурацию:</h4>
+                                                ${this.createVariantSelectors(product)}
+                                            </div>
+                                        ` : ''}
+                                        <div class="product-specifications">
+                                            <h4>Характеристики:</h4>
+                                            ${product.specifications && product.specifications.length > 0 ?
+                                                product.specifications
+                                                    .filter(spec => spec !== null)
+                                                    .filter(spec => !spec.startsWith('Память:') && !spec.startsWith('Цвета:') && !spec.startsWith('SIM:') && !spec.startsWith('Цвет:'))
+                                                    .map(spec => `<div class="spec-item-large">${spec}</div>`).join('') :
+                                                '<div class="spec-item-large">Характеристики не указаны</div>'
+                                            }
+                                            <div class="spec-item-large" id="modalAvailability">В наличии: ${product.total_stock || 0} шт.</div>
+                                        </div>
+                                        <div class="modal-actions">
+                                            <button class="btn btn-primary btn-large" id="modalAddToCart" onclick="profileManager.addToCartFromWishlist(${product.variant_id}); document.getElementById('productModal').remove();" ${isOutOfStock ? 'disabled' : ''}>
+                                                <i class="fas fa-shopping-cart"></i> ${isOutOfStock ? 'Нет в наличии' : 'Добавить в корзину'}
+                                            </button>
+                                            <button class="btn btn-outline btn-large" onclick="profileManager.removeFromWishlist(${product.variant_id}); document.getElementById('productModal').remove();">
+                                                <i class="fas fa-heart-broken"></i> Удалить из избранного
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                    document.body.appendChild(modal);
+
+                    // Store product data for variant switching
+                    window.currentProductData = product;
+
+                } catch (error) {
+                    console.error('Error showing product modal:', error);
+                    window.apiUtils.showNotification('Ошибка при открытии карточки товара', 'error');
+                }
+            }
+
+            getStatusText(status) {
+                const statusMap = {
+                    'CREATED': 'Создан',
+                    'PENDING': 'Ожидает подтверждения',
+                    'AWAITING_CONFIRMATION': 'Ожидает подтверждения',
+                    'AWAITING_PAYMENT': 'Ожидает оплаты',
+                    'PAID': 'Оплачен',
+                    'CANCELLED': 'Отменен',
+                    'AUTO_CANCELLED': 'Автоотменен',
+                    'FULFILLED': 'Выполнен'
+                };
+                return statusMap[status] || status;
+            }
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            window.profileManager = new ProfileManager();
+        });
+
+        // Глобальная функция для закрытия модального окна
+        function closeProductModal() {
+            const modal = document.getElementById('productModal');
+            if (modal) {
+                modal.remove();
+            }
+            window.currentProductData = null;
+        }
+    </script>
+</body>
+</html>

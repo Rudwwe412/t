@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechMarket - Маркетплейс электроники</title>
+    <link rel="stylesheet" href="/frontend/assets/css/style.css?v=2025092915">
+    <link rel="stylesheet" href="/frontend/assets/css/header.css">
+    <link rel="stylesheet" href="/frontend/assets/css/footer.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <div id="header-container"></div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h1>Лучшая электроника по выгодным ценам</h1>
+                    <p>Смартфоны, ноутбуки, аксессуары от проверенных поставщиков с гарантией качества</p>
+                    <a href="/ultra-catalog" class="btn btn-primary btn-large">
+                        Посмотреть каталог
+                    </a>
+                </div>
+                <div class="hero-image">
+                    <div class="hero-gradient"></div>
+                    <i class="fas fa-mobile-alt hero-icon"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="categories">
+        <div class="container">
+            <h2 class="section-title">Популярные категории</h2>
+            <div class="categories-grid">
+                <a href="/ultra-catalog" class="category-card">
+                    <div class="category-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3>Смартфоны</h3>
+                    <p>iPhone, Samsung, Xiaomi</p>
+                </a>
+
+                <a href="/ultra-catalog" class="category-card">
+                    <div class="category-icon">
+                        <i class="fas fa-laptop"></i>
+                    </div>
+                    <h3>Ноутбуки</h3>
+                    <p>MacBook, ThinkPad, Gaming</p>
+                </a>
+
+                <a href="/ultra-catalog" class="category-card">
+                    <div class="category-icon">
+                        <i class="fas fa-tablet-alt"></i>
+                    </div>
+                    <h3>Планшеты</h3>
+                    <p>iPad, Galaxy Tab</p>
+                </a>
+
+                <a href="/ultra-catalog" class="category-card">
+                    <div class="category-icon">
+                        <i class="fas fa-headphones"></i>
+                    </div>
+                    <h3>Наушники</h3>
+                    <p>AirPods, Sony, Bose</p>
+                </a>
+
+                <a href="/ultra-catalog" class="category-card">
+                    <div class="category-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3>Часы</h3>
+                    <p>Apple Watch, Samsung</p>
+                </a>
+
+                <a href="/ultra-catalog" class="category-card">
+                    <div class="category-icon">
+                        <i class="fas fa-plug"></i>
+                    </div>
+                    <h3>Аксессуары</h3>
+                    <p>Зарядки, чехлы, кабели</p>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Carousel -->
+    <section class="products-carousel">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Популярные товары</h2>
+                <p class="section-subtitle">Самые востребованные товары в нашем каталоге</p>
+            </div>
+
+            <!-- Loading spinner -->
+            <div id="carouselLoadingSpinner" class="loading-spinner" style="display: none;">
+                <i class="fas fa-spinner fa-spin"></i>
+                <span>Загрузка товаров...</span>
+            </div>
+
+            <!-- Carousel wrapper -->
+            <div class="carousel-wrapper">
+                <div class="carousel-viewport">
+                    <div class="carousel-items" id="carouselItems">
+                        <!-- Товары загружаются динамически -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Link to catalog -->
+            <div style="text-align: center; margin-top: 2rem;">
+                <a href="/ultra-catalog" class="btn btn-primary btn-large">
+                    <i class="fas fa-th-large"></i>
+                    Перейти в каталог
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="features">
+        <div class="container">
+            <h2 class="section-title">Почему выбирают нас</h2>
+            <div class="features-description">
+                <p class="features-intro">
+                    Мы — уникальный маркетплейс-агрегатор, который революционизирует процесс покупки электроники в России. Наша бизнес-модель основана на применении ИИ-технологий для мониторинга цен и создании прямой связи между покупателями и проверенными продавцами.
+                </p>
+                <p class="features-intro">
+                    <strong>Наша миссия:</strong> сделать покупку техники максимально выгодной, безопасной и прозрачной. Мы не продаем товары напрямую — мы находим лучшие предложения и организуем честные сделки между покупателями и продавцами.
+                </p>
+            </div>
+
+            <h3 class="features-subtitle">Как это работает:</h3>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h3>ИИ-мониторинг цен</h3>
+                    <p>Нейросеть сканирует Авито, Яндекс Маркет, Озон и закрытые чаты топовых продавцов Москвы в режиме 24/7</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <h3>Проверка экспертами</h3>
+                    <p>Каждое предложение проверяется человеком перед попаданием на сайт — гарантия честности и прозрачности</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-handshake"></i>
+                    </div>
+                    <h3>Прямой контакт</h3>
+                    <p>Вы оплачиваете услуги сервиса, получаете контакты продавца и приобретаете товар за наличный расчет</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>Сопровождение сделки</h3>
+                    <p>Можем выехать и помочь с проверкой товара, если у вас есть сомнения — полная безопасность покупки</p>
+                </div>
+            </div>
+
+            <div class="pricing-info">
+                <h3 class="features-subtitle">Наши тарифы:</h3>
+                <div class="pricing-grid">
+                    <div class="pricing-card">
+                        <div class="pricing-icon">
+                            <i class="fas fa-percentage"></i>
+                        </div>
+                        <h4>Стандартная комиссия</h4>
+                        <p class="commission-range">От <span id="minCommission">0.5%</span> до <span id="maxCommission">2.5%</span></p>
+                        <p class="commission-details">Снижается на <span id="commissionStep">0.5%</span> после каждой покупки</p>
+                        <p class="commission-amount">От <span id="minAmount">790</span>₽ до <span id="maxAmount">4000</span>₽</p>
+                    </div>
+
+                    <div class="pricing-card subscription">
+                        <div class="pricing-icon">
+                            <i class="fas fa-crown"></i>
+                        </div>
+                        <h4>Подписка для VIP</h4>
+                        <p class="subscription-price"><span id="subscriptionPrice">10000</span>₽ на 30 дней</p>
+                        <p class="subscription-commission">Услуги всего <span id="subscriptionCommission">0.15%</span></p>
+                        <p class="subscription-benefit">Для постоянных клиентов и оптовых покупателей</p>
+                        <button class="btn btn-primary" onclick="showVipModal()" style="margin-top: 1rem; width: 100%;">
+                            Подробнее
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Footer -->
+    <div id="footer-container"></div>
+    <!-- Modals and Cart -->
+    <div id="modals-container"></div>
+
+    <!-- Scripts -->
+    <!-- Load utilities first -->
+    <script src="/frontend/assets/js/utils/html.js"></script>
+    <script src="/frontend/assets/js/utils/product-vm.js"></script>
+    <script src="/frontend/assets/js/utils/button-helpers.js"></script>
+    <script src="/frontend/assets/js/utils/api-manager.js"></script>
+    <script src="/frontend/assets/js/utils/event-manager.js"></script>
+
+    <!-- Load UI components and utilities -->
+    <script src="/frontend/assets/js/ui-components.js"></script>
+    <script src="/frontend/assets/js/ui-utils.js"></script>
+
+    <!-- Load components -->
+    <script src="/frontend/assets/js/components.js"></script>
+    <script src="/frontend/assets/js/api.js"></script>
+    <script src="/frontend/assets/js/auth.js"></script>
+    <script src="/frontend/assets/js/cart.js"></script>
+    <script src="/frontend/assets/js/product-card.js"></script>
+    <script src="/frontend/assets/js/products.js"></script>
+    <script src="/frontend/assets/js/pricing.js"></script>
+    <script src="/frontend/assets/js/product-modal.js"></script>
+    <script src="/frontend/assets/js/carousel.js"></script>
+    <script src="/frontend/assets/js/search.js"></script>
+    <script src="/frontend/assets/js/main.js"></script>
+</body>
+</html>

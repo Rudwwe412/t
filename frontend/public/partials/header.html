@@ -1,0 +1,65 @@
+    <header class="header">
+            <div class="header-content">
+                <!-- Logo -->
+                <a href="/" class="logo" style="text-decoration: none; color: inherit;">
+                    <i class="fas fa-bolt"></i>
+                    <span>TechMarket</span>
+                </a>
+
+                <!-- Search -->
+                <div class="search-container">
+                    <div class="search-box">
+                        <input type="text" id="searchInput" placeholder="Поиск товаров..." />
+                        <button class="search-btn">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- User actions -->
+                <div class="user-actions">
+                    <div class="cart-icon" onclick="toggleCart()">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="cart-count" id="cartCount">0</span>
+                    </div>
+
+                    <div class="auth-section">
+                        <div id="authButtons" class="auth-buttons">
+                            <button class="btn btn-outline" onclick="showLoginModal()">Войти</button>
+                            <button class="btn btn-primary" onclick="showRegisterModal()">Регистрация</button>
+                        </div>
+
+                        <!-- Mobile auth button for non-authenticated users -->
+                        <button id="mobileAuthBtn" class="mobile-auth-btn" onclick="showLoginModal()" style="display: none;">
+                            <i class="fas fa-user"></i>
+                        </button>
+
+                        <div id="userMenu" class="user-menu" style="display: none;">
+                            <div class="user-info">
+                                <i class="fas fa-user-circle"></i>
+                                <span id="userName">Пользователь</span>
+                            </div>
+                            <div class="dropdown">
+                                <button class="dropdown-btn" onclick="toggleUserDropdown()">
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                                <div class="dropdown-content" id="userDropdown">
+                                    <a href="/profile">
+                                        <i class="fas fa-user"></i> Профиль
+                                    </a>
+                                    <a href="/profile#wishlist" onclick="goToWishlist()">
+                                        <i class="fas fa-heart"></i> Избранное
+                                    </a>
+                                    <a href="#" onclick="showOrders()">
+                                        <i class="fas fa-box"></i> Мои заказы
+                                    </a>
+                                    <a href="#" onclick="logout()">
+                                        <i class="fas fa-sign-out-alt"></i> Выйти
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </header>
